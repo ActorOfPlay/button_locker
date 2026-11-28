@@ -1,4 +1,3 @@
-
 #include <Arduino.h>
 
 #define buttonPin 4
@@ -12,8 +11,8 @@
 #define WRONG_PASSWORD_DELAY 3000
 #define CORRECT_PASSWORD_DELAY 5000
 
-bool systemLocker[5] = { false, false, true, true, false };
-bool userLocker[5] = {};
+String systemLocker[5] = { "dot", "dot", "tier", "tier", "dot" };
+String userLocker[5] = {};
 
 int userLockerIndex = 0;
 
@@ -22,7 +21,7 @@ unsigned long resultDuration = 0;
 
 bool waitingForReset = false;
 
-bool shortLongPressIdentifier(bool &pressType) {
+bool shortLongPressIdentifier(String &pressType) {
   static int buttonState = LOW;
   static int lastReading = LOW;
 
@@ -48,7 +47,7 @@ bool shortLongPressIdentifier(bool &pressType) {
       if (buttonState == LOW) {
         unsigned long pressDuration = millis() - pressStartTime;
 
-        pressType = pressDuration >= longPress;
+        pressType = pressDuration >= longPress ? "tier" : "dot";
         pressDetected = true;
       }
     }
@@ -87,7 +86,7 @@ void resetLocker() {
   userLockerIndex = 0;
 
   for (int i = 0; i < 5; i++) {
-    userLocker[i] = false;
+    userLocker[i] = "";
   }
 
   digitalWrite(blueLedPin, LOW);
@@ -137,12 +136,12 @@ void loop() {
     return;
   }
 
-  bool pressType;
+  String pressType;
 
   if (userLockerIndex < 5 && shortLongPressIdentifier(pressType)) {
     userLocker[userLockerIndex] = pressType;
 
-    Serial.println(pressType ? "Long press (true)" : "Short press (false)");
+    Serial.println(pressType);
 
     userLockerIndex++;
 
