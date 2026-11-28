@@ -1,9 +1,12 @@
+
 #include <Arduino.h>
 
 #define buttonPin 4
 
 #define blueLedPin 11
 #define redLedPin 13
+#define yellowPin 12
+#define greenPin 10
 
 #define debounceDelay 50
 #define longPress 500
@@ -82,6 +85,13 @@ bool compareLockers() {
   return true;
 }
 
+void turnOffAllLeds() {
+  digitalWrite(blueLedPin, LOW);
+  digitalWrite(redLedPin, LOW);
+  digitalWrite(yellowPin, LOW);
+  digitalWrite(greenPin, LOW);
+}
+
 void resetLocker() {
   userLockerIndex = 0;
 
@@ -89,8 +99,7 @@ void resetLocker() {
     userLocker[i] = "";
   }
 
-  digitalWrite(blueLedPin, LOW);
-  digitalWrite(redLedPin, LOW);
+  turnOffAllLeds();
 
   waitingForReset = false;
 
@@ -98,15 +107,15 @@ void resetLocker() {
 }
 
 void checkLocker() {
+  turnOffAllLeds();
+
   if (compareLockers()) {
-    digitalWrite(blueLedPin, HIGH);
-    digitalWrite(redLedPin, LOW);
+    digitalWrite(greenPin, HIGH);
 
     resultDuration = CORRECT_PASSWORD_DELAY;
 
     Serial.println("Unlocked");
   } else {
-    digitalWrite(blueLedPin, LOW);
     digitalWrite(redLedPin, HIGH);
 
     resultDuration = WRONG_PASSWORD_DELAY;
@@ -125,6 +134,10 @@ void setup() {
 
   pinMode(blueLedPin, OUTPUT);
   pinMode(redLedPin, OUTPUT);
+  pinMode(yellowPin, OUTPUT);
+  pinMode(greenPin, OUTPUT);
+
+  turnOffAllLeds();
 }
 
 void loop() {
@@ -139,7 +152,16 @@ void loop() {
   String pressType;
 
   if (userLockerIndex < 5 && shortLongPressIdentifier(pressType)) {
+
     userLocker[userLockerIndex] = pressType;
+
+    turnOffAllLeds();
+
+    if (pressType == "dot") {
+      digitalWrite(yellowPin, HIGH);
+    } else {
+      digitalWrite(blueLedPin, HIGH);
+    }
 
     Serial.println(pressType);
 
